@@ -63,7 +63,13 @@ def main() -> int:
     check_entry(src)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    shutil.copyfile(src, os.path.join(out_dir, "entry.png"))
+    dest = os.path.join(out_dir, "entry.png")
+    shutil.copyfile(src, dest)
+    # The copy must be byte-identical: a truncated write would fail the
+    # gate's whole-image check, so verify size before reporting success.
+    if os.path.getsize(dest) != os.path.getsize(src):
+        raise IOError("copied entry.png size differs from entry.jpg")
+    check_entry(dest)
     return 0
 
 
